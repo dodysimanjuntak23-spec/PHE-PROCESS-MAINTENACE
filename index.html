@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Maintenance 10 PHE</title>
+<style>
+:root{--navy:#16324f;--teal:#087f8c;--mint:#e7f5f4;--bg:#f4f7fb;--line:#dce5ec;--ink:#203040;--muted:#667788;--yellow:#fff4d6;--red:#fde8e7;--green:#e5f5e9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Arial;color:var(--ink)}
+header{background:linear-gradient(110deg,#16324f,#087f8c);color:white;padding:24px clamp(16px,4vw,44px)}
+header h1{margin:0 0 5px;font-size:clamp(21px,3vw,30px)}header p{margin:0;color:#d9eef0}
+main{max-width:1500px;margin:auto;padding:22px clamp(12px,3vw,32px) 48px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #19344d0a}
+.card{padding:16px}.card .label{color:var(--muted);font-size:12px}.card .value{font-size:27px;font-weight:750;color:var(--navy);margin-top:4px}
+.panel{padding:18px;margin-bottom:18px}.panel h2{font-size:17px;margin:0 0 14px;color:var(--navy)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cbd7e0;border-radius:8px;background:white;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #9bd5d8;border-color:var(--teal)}
+button{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:650}
+.primary{background:var(--teal);color:white}.secondary{background:#eaf1f6;color:var(--navy)}.danger{background:#fff0ef;color:#a42c28}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.field label{display:block;font-size:12px;font-weight:650;color:#536575;margin:0 0 5px}
+.field.full{grid-column:1/-1}.section-title{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;margin-top:3px;font-weight:750;color:var(--teal)}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:1050px}th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eff5f8;color:#405568;font-size:12px;position:sticky;top:0}td small{color:var(--muted);display:block}
+.status{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:750;background:var(--green);color:#21633a}.status.warn{background:var(--yellow);color:#805b00}.status.alert{background:var(--red);color:#9a2d27}
+.badge{font-size:11px;padding:3px 7px;border-radius:6px;background:var(--mint);color:#08616a;font-weight:700}
+.actions{display:flex;gap:6px}.actions button{padding:6px 9px;font-size:12px}
+.muted{color:var(--muted);font-size:12px}.empty{text-align:center;padding:24px;color:var(--muted)}
+dialog{border:0;border-radius:16px;width:min(900px,96vw);max-height:92vh;padding:0;box-shadow:0 20px 70px #102b4460}dialog::backdrop{background:#0c223b88}.modal-head{padding:18px 22px;background:#f0f6f8;display:flex;justify-content:space-between;align-items:center}.modal-body{padding:20px 22px;max-height:72vh;overflow:auto}.modal-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header><h1>Dashboard Maintenance PHE</h1><p>Monitoring 10 unit PHE · Lifetime gasket · COP / CIP Lokal · Pengukuran gasket</p></header>
+<main>
+<section class="kpis">
+ <div class="card"><div class="label">Total unit PHE</div><div class="value" id="kTotal">10</div></div>
+ <div class="card"><div class="label">FKM / Viton</div><div class="value" id="kFkm">6</div></div>
+ <div class="card"><div class="label">EPDM</div><div class="value" id="kEpdm">4</div></div>
+ <div class="card"><div class="label">Total record aktivitas</div><div class="value" id="kLog">0</div></div>
+</section>
+<section class="panel">
+ <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Ringkasan 10 Unit PHE</h2><div class="toolbar" style="margin:0"><input id="search" placeholder="Cari nama PHE..." style="width:190px"><button class="secondary" id="exportMaster">Export ringkasan CSV</button></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Unit PHE</th><th>Material gasket</th><th>Qty plate</th><th>Max / Min press</th><th>Actual pressure Air / Produk</th><th>CIP Lokal terakhir</th><th>Ganti gasket terakhir</th><th>Umur gasket</th><th>Aktivitas</th></tr></thead><tbody id="pheBody"></tbody></table></div>
+ <p class="muted">Umur gasket dihitung dari tanggal penggantian gasket terakhir yang dicatat. Data spesifikasi dan pressure awal diambil dari tabel/foto yang Anda berikan.</p>
+</section>
+<section class="panel">
+ <div class="toolbar" style="justify-content:space-between"><div><h2 style="margin:0">Log COP / CIP Lokal / Penggantian Gasket</h2><div class="muted">Setiap pekerjaan dicatat sebagai satu record; histori sebelumnya tidak ditimpa.</div></div><div class="toolbar" style="margin:0"><button class="primary" id="addLog">＋ Tambah record</button><button class="secondary" id="exportLog">Export log CSV</button></div></div>
+ <div class="toolbar"><select id="filterPhe" style="max-width:240px"><option value="">Semua unit PHE</option></select><select id="filterType" style="max-width:220px"><option value="">Semua aktivitas</option><option>COP / CIP Lokal</option><option>Ganti gasket</option><option>Inspeksi / pengukuran</option><option>Perbaikan kebocoran</option></select></div>
+ <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Unit PHE</th><th>Aktivitas</th><th>No. plate</th><th>Urutan gasket</th><th>Gasket lama saat COP (mm)</th><th>Gasket baru (mm)</th><th>Pressure Air / Produk</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="logBody"></tbody></table></div>
+ <div id="emptyLogs" class="empty">Belum ada record. Klik “Tambah record” untuk mulai mencatat COP, pengukuran, atau pergantian gasket.</div>
+</section>
+<section class="panel"><h2>Catatan cara pengukuran</h2>
+ <p class="muted">Isi ukuran berdasarkan metode ukur yang konsisten di Engineering. Form menyediakan panjang, lebar, dan tebal (mm) untuk gasket lama saat COP serta gasket baru sebelum pemasangan. Jika ukuran yang digunakan di lapangan berbeda, tulis satuan/metode pada kolom catatan. Nomor plate dan urutan gasket diisi sesuai identifikasi aktual pada PHE, bukan nomor otomatis dari sistem.</p>
+ <p class="muted"><b>Material standar:</b> Heating 1–4 dan Pre Heating 1–2 = FKM/Viton; Pre Cooling 1–2 dan Cooling 1–2 = EPDM.</p>
+</section>
+</main>
+<dialog id="dlg">
+ <div class="modal-head"><div><b id="dlgTitle">Tambah record aktivitas</b><div class="muted">Lengkapi data sesuai hasil pekerjaan aktual.</div></div><button class="secondary" id="closeDlg">Tutup</button></div>
+ <form id="logForm">
+ <div class="modal-body"><div class="grid">
+  <div class="field"><label>Tanggal aktivitas *</label><input type="date" id="fDate" required></div>
+  <div class="field"><label>Unit PHE *</label><select id="fPhe" required></select></div>
+  <div class="field"><label>Jenis aktivitas *</label><select id="fType" required><option>COP / CIP Lokal</option><option>Ganti gasket</option><option>Inspeksi / pengukuran</option><option>Perbaikan kebocoran</option></select></div>
+  <div class="field"><label>Material gasket</label><input id="fMaterial" readonly></div>
+  <div class="section-title">Identifikasi plate & gasket</div>
+  <div class="field"><label>No. plate</label><input id="fPlate" placeholder="Contoh: 01 / 25 / P-115"></div>
+  <div class="field"><label>Urutan gasket ke-</label><input id="fSeq" type="number" min="1" placeholder="Contoh: 1"></div>
+  <div class="field"><label>Jumlah gasket diganti</label><input id="fQty" type="number" min="0" placeholder="Contoh: 1"></div>
+  <div class="field"><label>PIC / teknisi</label><input id="fPic" placeholder="Nama pelaksana"></div>
+  <div class="section-title">Ukuran gasket lama — saat COP / sebelum diganti (mm)</div>
+  <div class="field"><label>Panjang</label><input id="oldL" type="number" step="0.01" placeholder="mm"></div>
+  <div class="field"><label>Lebar</label><input id="oldW" type="number" step="0.01" placeholder="mm"></div>
+  <div class="field"><label>Tebal</label><input id="oldT" type="number" step="0.01" placeholder="mm"></div>
+  <div class="field"><label>Kondisi gasket lama</label><select id="fCondition"><option value="">Pilih kondisi</option><option>Normal</option><option>Getas / retak</option><option>Deformasi / gepeng</option><option>Mengembang</option><option>Robek</option><option>Hardening</option><option>Lainnya</option></select></div>
+  <div class="section-title">Ukuran gasket baru — sebelum pemasangan (mm)</div>
+  <div class="field"><label>Panjang</label><input id="newL" type="number" step="0.01" placeholder="mm"></div>
+  <div class="field"><label>Lebar</label><input id="newW" type="number" step="0.01" placeholder="mm"></div>
+  <div class="field"><label>Tebal</label><input id="newT" type="number" step="0.01" placeholder="mm"></div>
+  <div class="field"><label>No. batch / part gasket</label><input id="fBatch" placeholder="Opsional"></div>
+  <div class="section-title">Pressure & hasil pekerjaan</div>
+  <div class="field"><label>Pressure air (bar)</label><input id="fAir" type="number" step="0.01" placeholder="bar"></div>
+  <div class="field"><label>Pressure produk (bar)</label><input id="fProduct" type="number" step="0.01" placeholder="bar"></div>
+  <div class="field"><label>Hasil hydrotest / leak test</label><select id="fTest"><option value="">Belum diuji / tidak dicatat</option><option>OK — tidak bocor</option><option>NG — rembes / bocor</option><option>Perlu retest</option></select></div>
+  <div class="field"><label>Nomor WO / referensi</label><input id="fWO" placeholder="Opsional"></div>
+  <div class="field full"><label>Catatan / temuan / tindakan</label><textarea id="fNotes" rows="3" placeholder="Contoh: gasket plate no. 12 deformasi; diganti gasket baru; hasil hydrotest..."></textarea></div>
+ </div></div>
+ <div class="modal-foot"><button type="button" class="secondary" id="cancelDlg">Batal</button><button type="submit" class="primary">Simpan record</button></div>
+ </form>
+</dialog>
+<script>
+const pheData=[
+{name:"PHE Heating 1",area:"Heating",mat:"FKM/Viton",qty:81,max:314,min:333,air:3,prod:6,actualAir:2.2,actualProd:3.7},
+{name:"PHE Heating 2",area:"Heating",mat:"FKM/Viton",qty:81,max:314,min:333,air:null,prod:null,actualAir:null,actualProd:null},
+{name:"PHE Heating 3",area:"Heating",mat:"FKM/Viton",qty:79,max:305,min:324,air:3,prod:6,actualAir:2.2,actualProd:3.3},
+{name:"PHE Heating 4",area:"Heating",mat:"FKM/Viton",qty:82,max:318,min:337,air:null,prod:null,actualAir:null,actualProd:null},
+{name:"PHE Pre Heating 1",area:"Pre Heating",mat:"FKM/Viton",qty:40,max:155,min:165,air:3,prod:"4–5",actualAir:2.2,actualProd:1.8},
+{name:"PHE Pre Heating 2",area:"Pre Heating",mat:"FKM/Viton",qty:40,max:155,min:165,air:3,prod:"4–5",actualAir:2.2,actualProd:1.3},
+{name:"PHE Pre Cooling 1",area:"Pre Cooling",mat:"EPDM",qty:41,max:159,min:168,air:1.5,prod:"1.5–2",actualAir:0.7,actualProd:1.2},
+{name:"PHE Pre Cooling 2",area:"Pre Cooling",mat:"EPDM",qty:41,max:159,min:168,air:1.5,prod:"1.5–2",actualAir:0.8,actualProd:null},
+{name:"PHE Cooling 1",area:"Cooling",mat:"EPDM",qty:115,max:452,min:473,air:1.5,prod:6,actualAir:0.7,actualProd:3.9},
+{name:"PHE Cooling 2",area:"Cooling",mat:"EPDM",qty:115,max:452,min:473,air:1.5,prod:6,actualAir:1.0,actualProd:4.2}
+];
+const $=id=>document.getElementById(id);
+let logs=JSON.parse(localStorage.getItem("pheMaintenanceLogs_v1")||"[]"), editId=null;
+const fmtDate=s=>s?new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}):"—";
+const age=s=>{if(!s)return"—";let d=Math.floor((new Date().setHours(0,0,0,0)-new Date(s+"T00:00:00"))/86400000);return d>=0?d+" hari":"Tanggal?";};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const latest=(name,type)=>logs.filter(x=>x.phe===name&&(!type||x.type===type)).sort((a,b)=>b.date.localeCompare(a.date))[0];
+function render(){
+ $("kTotal").textContent=pheData.length;$("kFkm").textContent=pheData.filter(x=>x.mat==="FKM/Viton").length;$("kEpdm").textContent=pheData.filter(x=>x.mat==="EPDM").length;$("kLog").textContent=logs.length;
+ let q=$("search").value.toLowerCase();
+ $("pheBody").innerHTML=pheData.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{
+ let cip=latest(p.name,"COP / CIP Lokal"),rep=latest(p.name,"Ganti gasket");
+ let lastRep=rep?fmtDate(rep.date):"Belum dicatat",lifetime=rep?age(rep.date):"—";
+ let act=logs.filter(x=>x.phe===p.name).length;
+ return `<tr><td><b>${p.name}</b><small>${p.area}</small></td><td><span class="badge">${p.mat}</span></td><td>${p.qty}</td><td>${p.max} / ${p.min} mm</td><td>${p.actualAir??"—"} / ${p.actualProd??"—"} bar</td><td>${cip?fmtDate(cip.date):"Belum dicatat"}</td><td>${lastRep}</td><td>${lifetime}</td><td>${act} record</td></tr>`;
+ }).join("");
+ let fp=$("filterPhe").value,ft=$("filterType").value;
+ let filtered=logs.filter(x=>(!fp||x.phe===fp)&&(!ft||x.type===ft)).sort((a,b)=>b.date.localeCompare(a.date));
+ $("logBody").innerHTML=filtered.map(x=>`<tr><td>${fmtDate(x.date)}</td><td><b>${esc(x.phe)}</b><small>${esc(x.material)}</small></td><td>${esc(x.type)}</td><td>${esc(x.plate||"—")}</td><td>${esc(x.seq||"—")}</td><td>${dims(x.oldL,x.oldW,x.oldT)}</td><td>${dims(x.newL,x.newW,x.newT)}</td><td>${esc(x.air||"—")} / ${esc(x.product||"—")} bar</td><td>${esc(x.notes||"—")}<small>${esc(x.pic||"")}</small></td><td><div class="actions"><button class="secondary" onclick="editLog('${x.id}')">Edit</button><button class="danger" onclick="deleteLog('${x.id}')">Hapus</button></div></td></tr>`).join("");
+ $("emptyLogs").style.display=filtered.length?"none":"block";
+}
+function dims(l,w,t){if(!l&&!w&&!t)return"—";return `P ${l||"—"} × L ${w||"—"} × T ${t||"—"} mm`}
+function fillSelects(){pheData.forEach(p=>{let o=new Option(p.name,p.name);$("fPhe").add(o);$("filterPhe").add(new Option(p.name,p.name));});}
+function openForm(item){
+ $("logForm").reset();editId=item?.id||null;$("dlgTitle").textContent=item?"Edit record aktivitas":"Tambah record aktivitas";
+ $("fDate").value=item?.date||new Date().toISOString().slice(0,10);$("fPhe").value=item?.phe||pheData[0].name;
+ ["type","plate","seq","qty","pic","condition","oldL","oldW","oldT","newL","newW","newT","batch","air","product","test","wo","notes"].forEach(k=>{let id={type:"fType",plate:"fPlate",seq:"fSeq",qty:"fQty",pic:"fPic",condition:"fCondition",batch:"fBatch",air:"fAir",product:"fProduct",test:"fTest",wo:"fWO",notes:"fNotes"}[k]||k;$(id).value=item?.[k]??"";});
+ updateMaterial();$("dlg").showModal();
+}
+function updateMaterial(){let p=pheData.find(p=>p.name===$("fPhe").value);$("fMaterial").value=p?.mat||"";}
+function val(id){return $(id).value.trim()}
+$("fPhe").addEventListener("change",updateMaterial);
+$("addLog").onclick=()=>openForm();$("closeDlg").onclick=$("cancelDlg").onclick=()=>$("dlg").close();
+$("logForm").onsubmit=e=>{e.preventDefault();let p=pheData.find(p=>p.name===val("fPhe"));let x={id:editId||String(Date.now()),date:val("fDate"),phe:val("fPhe"),material:p.mat,type:val("fType"),plate:val("fPlate"),seq:val("fSeq"),qty:val("fQty"),pic:val("fPic"),condition:val("fCondition"),oldL:val("oldL"),oldW:val("oldW"),oldT:val("oldT"),newL:val("newL"),newW:val("newW"),newT:val("newT"),batch:val("fBatch"),air:val("fAir"),product:val("fProduct"),test:val("fTest"),wo:val("fWO"),notes:val("fNotes")};if(editId)logs=logs.map(a=>a.id===editId?x:a);else logs.push(x);localStorage.setItem("pheMaintenanceLogs_v1",JSON.stringify(logs));$("dlg").close();render();};
+window.editLog=id=>{let x=logs.find(a=>a.id===id);if(x)openForm(x)};
+window.deleteLog=id=>{if(confirm("Hapus record ini?")){logs=logs.filter(a=>a.id!==id);localStorage.setItem("pheMaintenanceLogs_v1",JSON.stringify(logs));render();}};
+$("search").oninput=render;$("filterPhe").onchange=render;$("filterType").onchange=render;
+function csv(name,rows){let text=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$("exportLog").onclick=()=>csv("Log_Maintenance_PHE.csv",[["Tanggal","PHE","Aktivitas","Material","No Plate","Urutan gasket","Jumlah diganti","Panjang lama","Lebar lama","Tebal lama","Panjang baru","Lebar baru","Tebal baru","Pressure air","Pressure produk","Kondisi lama","Test","PIC","Catatan"],...logs.map(x=>[x.date,x.phe,x.type,x.material,x.plate,x.seq,x.qty,x.oldL,x.oldW,x.oldT,x.newL,x.newW,x.newT,x.air,x.product,x.condition,x.test,x.pic,x.notes])]);
+$("exportMaster").onclick=()=>csv("Ringkasan_PHE.csv",[["PHE","Area","Material","Qty plate","Max press mm","Min press mm","Actual air bar","Actual produk bar","CIP terakhir","Ganti gasket terakhir","Umur gasket"],...pheData.map(p=>{let c=latest(p.name,"COP / CIP Lokal"),r=latest(p.name,"Ganti gasket");return[p.name,p.area,p.mat,p.qty,p.max,p.min,p.actualAir,p.actualProd,c?.date,r?.date,r?age(r.date):""]})]);
+fillSelects();render();
+</script>
+</body></html>
